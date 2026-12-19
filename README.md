@@ -8,7 +8,7 @@ Vietnamese.
 
 ## Kiểm ruleset (`ruleset-audit`)
 
-Workflow `.github/workflows/ruleset-audit.yml` chạy hằng ngày trên runner của GitHub, cộng mỗi PR và mỗi lần chạy tay
+Workflow `.github/workflows/ruleset-audit.yml` (ruleset cấp repo của repo public, và ruleset cấp org ở mục dưới) chạy hằng ngày trên runner của GitHub, cộng mỗi PR và mỗi lần chạy tay
 (`workflow_dispatch`). Nó đọc API công khai, đối chiếu với [`audit/rulesets.json`](audit/rulesets.json) và đỏ khi:
 
 - ruleset của `main` hoặc tag `v*` không còn, không `active`, mất rule (xoá, force push, PR, check bắt buộc; tag: xoá, cập nhật),
@@ -41,6 +41,10 @@ Rules → Rulesets → New ruleset → **Import a ruleset**, chọn file. Sửa 
 - Repo rỗng: tạo commit đầu trên nhánh mặc định trước khi ruleset nhắm tới nó.
 - Repo cần commit file bị chặn (vd chứng chỉ công khai làm fixture): thêm repo đó vào `exclude` của ruleset, ghi lý do ở PR.
 - Chưa kiểm: cách GitHub khớp `**/` với file ở gốc repo, nên file liệt kê cả hai dạng (`.env` và `**/.env`).
-- `ruleset-audit` chưa theo dõi ba ruleset này.
+- `ruleset-audit` theo dõi ruleset nhánh và tag (đọc qua repo `.github`; mỗi repo public trong cấu hình phải nằm trong phạm vi
+  của chúng). **Không** theo dõi được push ruleset: GitHub chỉ áp và chỉ hiện nó ở repo private, mà `GITHUB_TOKEN` của repo
+  này không đọc được repo khác. Phạm vi ở repo private cũng không kiểm được (cần GitHub App).
+- File JSON giữ đúng giá trị GitHub trả sau khi import (kể cả mặc định GitHub tự thêm); điều kiện `repository_name` lấy từ file,
+  vì endpoint của repo không trả nó.
 
 License: [Apache-2.0](LICENSE).

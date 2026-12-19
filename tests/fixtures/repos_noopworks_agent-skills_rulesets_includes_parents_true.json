@@ -1,0 +1,78 @@
+[
+  {
+    "id": 29992448,
+    "name": "org: nhánh mặc định chỉ qua PR",
+    "target": "branch",
+    "source_type": "Organization",
+    "source": "noopworks",
+    "enforcement": "active",
+    "node_id": "RRS_lACkVXNlcs4LKGOFzgHJpgA",
+    "_links": {
+      "self": {
+        "href": "https://api.github.com/repos/noopworks/agent-skills/rulesets/29992448"
+      },
+      "html": {
+        "href": "https://github.com/noopworks/agent-skills/rules/29992448"
+      }
+    },
+    "created_at": "2026-12-19T16:47:57.958Z",
+    "updated_at": "2026-12-19T16:47:58.018Z"
+  },
+  {
+    "id": 29992481,
+    "name": "org: tag phát hành bất biến",
+    "target": "tag",
+    "source_type": "Organization",
+    "source": "noopworks",
+    "enforcement": "active",
+    "node_id": "RRS_lACkVXNlcs4LKGOFzgHJpiE",
+    "_links": {
+      "self": {
+        "href": "https://api.github.com/repos/noopworks/agent-skills/rulesets/29992481"
+      },
+      "html": {
+        "href": "https://github.com/noopworks/agent-skills/rules/29992481"
+      }
+    },
+    "created_at": "2026-12-19T16:48:23.810Z",
+    "updated_at": "2026-12-19T16:48:23.893Z"
+  },
+  {
+    "id": 29979493,
+    "name": "main: chỉ qua PR, check pass",
+    "target": "branch",
+    "source_type": "Repository",
+    "source": "noopworks/agent-skills",
+    "enforcement": "active",
+    "node_id": "RRS_lACqUmVwb3NpdG9yec5ZYhUAzgHJc2U",
+    "_links": {
+      "self": {
+        "href": "https://api.github.com/repos/noopworks/agent-skills/rulesets/29979493"
+      },
+      "html": {
+        "href": "https://github.com/noopworks/agent-skills/rules/29979493"
+      }
+    },
+    "created_at": "2026-12-19T10:54:30.032Z",
+    "updated_at": "2026-12-19T10:54:30.104Z"
+  },
+  {
+    "id": 29979495,
+    "name": "tag phát hành bất biến",
+    "target": "tag",
+    "source_type": "Repository",
+    "source": "noopworks/agent-skills",
+    "enforcement": "active",
+    "node_id": "RRS_lACqUmVwb3NpdG9yec5ZYhUAzgHJc2c",
+    "_links": {
+      "self": {
+        "href": "https://api.github.com/repos/noopworks/agent-skills/rulesets/29979495"
+      },
+      "html": {
+        "href": "https://github.com/noopworks/agent-skills/rules/29979495"
+      }
+    },
+    "created_at": "2026-12-19T10:54:30.997Z",
+    "updated_at": "2026-12-19T10:54:31.032Z"
+  }
+]
