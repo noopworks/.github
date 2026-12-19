@@ -15,7 +15,7 @@ case_() {
     if [ "$2" = DELETE ]; then rm -f "$f"; else jq "$2" "$f" > "$f.new" && mv "$f.new" "$f"; fi
   fi
   local out rc
-  out=$(cd "$ROOT" && RS_FIXTURES="$T/fx" GITHUB_TOKEN='' scripts/check-rulesets.sh audit/rulesets.json 2>&1); rc=$?
+  out=$(cd "$ROOT" && RS_FIXTURES="$T/fx" GITHUB_TOKEN='' scripts/check-rulesets.sh "${CONF_T:-audit/rulesets.json}" 2>&1); rc=$?
   if [ "$rc" -eq "$want" ] && { [ "$grepfor" = - ] || printf '%s\n' "$out" | grep -qF -- "$grepfor"; }; then
     pass=$((pass + 1)); printf '  ✓ %s\n' "$desc"
   else
@@ -40,7 +40,10 @@ case_ "điều kiện không còn nhánh mặc định" 1 "không còn gồm ~DE
 case_ "ruleset tag mất rule update" 1 "thiếu rule update" "$G" '.rules |= map(select(.type != "update"))'
 case_ "repo public mới chưa khai" 1 "repo public chưa có" "$O" '. + [{"name": "new-repo", "archived": false}]'
 case_ "repo public đã archive thì bỏ qua" 0 "Khớp." "$O" '. + [{"name": "old-repo", "archived": true}]'
-case_ "repo miễn trừ có lý do" 0 "miễn trừ" 
+jq '.exempt["new-repo"] = "thử miễn trừ"' "$ROOT/audit/rulesets.json" > "$T/conf-exempt.json"
+CONF_T="$T/conf-exempt.json" case_ "repo miễn trừ có lý do" 0 "miễn trừ" "$O" '. + [{"name": "new-repo", "archived": false}]'
+case_ "updated_at khác múi giờ nhưng cùng thời điểm vẫn khớp" 0 "Khớp." "$M" \
+  '.updated_at = "2026-12-19T17:54:28.166+07:00"'
 
 printf '\n%d đạt, %d lỗi\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

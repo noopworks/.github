@@ -15,6 +15,9 @@ API=${GITHUB_API_URL:-https://api.github.com}
 command -v jq >/dev/null 2>&1 || { echo "cần jq" >&2; exit 2; }
 [ -r "$CONF" ] || { echo "không đọc được $CONF" >&2; exit 2; }
 
+# utc <thời điểm ISO 8601> → dạng UTC chuẩn để so (API trả múi giờ khác nhau tuỳ token). Cần GNU date (runner ubuntu).
+utc() { date -u -d "$1" +%Y-%m-%dT%H:%M:%S.%3NZ 2>/dev/null || printf '%s' "$1"; }
+
 fail=0
 nbad=0
 bad() { printf '✗ %s\n' "$*"; fail=1; nbad=$((nbad + 1)); }
@@ -47,7 +50,7 @@ check_ruleset() {   # <repo> <main|tags>
   case $rc in 0) ;; 4) bad "$repo/$kind: ruleset $id không còn"; return ;; *) echo "lỗi gọi API" >&2; exit 2 ;; esac
   local where="$repo/$kind (ruleset $id)" before=$nbad
   [ "$(printf '%s' "$js" | jq -r .enforcement)" = active ] || bad "$where: enforcement = $(printf '%s' "$js" | jq -r .enforcement), không phải active"
-  [ "$(printf '%s' "$js" | jq -r .updated_at)" = "$want_upd" ] \
+  [ "$(utc "$(printf '%s' "$js" | jq -r .updated_at)")" = "$(utc "$want_upd")" ] \
     || bad "$where: đã sửa lúc $(printf '%s' "$js" | jq -r .updated_at) sau lần duyệt ($want_upd) — rule, điều kiện hoặc bypass có thể đã đổi"
   local types; types=$(printf '%s' "$js" | jq -r '[.rules[].type] | join(" ")')
   local need inc
