@@ -1,0 +1,34 @@
+# Kiểm ruleset của các repo public trong org không bị mất, tắt hay sửa sau lần duyệt.
+# Chạy trên runner của GitHub (không ở máy của ai), chỉ đọc API công khai; cấu hình kỳ vọng ở audit/rulesets.json.
+# Lần chạy theo lịch thất bại: GitHub báo cho người sửa dòng cron gần nhất.
+name: ruleset-audit
+
+on:
+  schedule:
+    - cron: '23 1 * * *'   # hằng ngày 01:23 UTC
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ruleset-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test bộ kiểm (fixture, không gọi mạng)
+        run: bash tests/run.sh
+      - name: Kiểm ruleset thật
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: scripts/check-rulesets.sh audit/rulesets.json

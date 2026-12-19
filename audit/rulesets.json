@@ -1,0 +1,49 @@
+{
+  "org": "noopworks",
+  "github_actions_app_id": 15368,
+  "repos": {
+    "githooks": {
+      "main": {
+        "id": 29979488,
+        "updated_at": "2026-12-19T10:54:28.166Z",
+        "checks": [
+          "scan",
+          "test (ubuntu-latest)",
+          "test (macos-latest)"
+        ]
+      },
+      "tags": {
+        "id": 29979489,
+        "updated_at": "2026-12-19T10:54:29.152Z"
+      }
+    },
+    "agent-skills": {
+      "main": {
+        "id": 29979493,
+        "updated_at": "2026-12-19T10:54:30.104Z",
+        "checks": [
+          "scan"
+        ]
+      },
+      "tags": {
+        "id": 29979495,
+        "updated_at": "2026-12-19T10:54:31.032Z"
+      }
+    },
+    ".github": {
+      "main": {
+        "id": 29980491,
+        "updated_at": "2026-12-19T11:21:33.812Z",
+        "checks": [
+          "audit",
+          "scan"
+        ]
+      },
+      "tags": {
+        "id": 29980494,
+        "updated_at": "2026-12-19T11:21:34.934Z"
+      }
+    }
+  },
+  "exempt": {}
+}
