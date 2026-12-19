@@ -26,6 +26,9 @@ case_() {
 M=repos_noopworks_githooks_rulesets_29979488
 G=repos_noopworks_githooks_rulesets_29979489
 O=orgs_noopworks_repos_type_public_per_page_100
+OB=repos_noopworks_.github_rulesets_29992448
+OT=repos_noopworks_.github_rulesets_29992481
+P=repos_noopworks_githooks_rulesets_includes_parents_true
 
 case_ "khớp với fixture hiện tại" 0 "Khớp."
 case_ "ruleset main bị tắt" 1 "không phải active" "$M" '.enforcement = "disabled"'
@@ -44,6 +47,17 @@ jq '.exempt["new-repo"] = "thử miễn trừ"' "$ROOT/audit/rulesets.json" > "$
 CONF_T="$T/conf-exempt.json" case_ "repo miễn trừ có lý do" 0 "miễn trừ" "$O" '. + [{"name": "new-repo", "archived": false}]'
 case_ "updated_at khác múi giờ nhưng cùng thời điểm vẫn khớp" 0 "Khớp." "$M" \
   '.updated_at = "2026-12-19T17:54:28.166+07:00"'
+
+# Ruleset cấp org
+case_ "ruleset cấp org nhánh bị tắt" 1 "org/branch (ruleset 29992448): enforcement" "$OB" '.enforcement = "evaluate"'
+case_ "ruleset cấp org nhánh bị sửa" 1 "sau lần duyệt" "$OB" '.updated_at = "2027-01-01T00:00:00.000Z"'
+case_ "ruleset cấp org nhánh bị xoá" 1 "org/branch: ruleset 29992448 không còn" "$OB" DELETE
+case_ "ruleset cấp org nhánh mất rule PR" 1 "thiếu rule pull_request" "$OB" '.rules |= map(select(.type != "pull_request"))'
+case_ "ruleset cấp org nhánh cho thêm merge commit" 1 "không còn chỉ cho squash" "$OB" \
+  '(.rules[] | select(.type == "pull_request") | .parameters.allowed_merge_methods) = ["squash", "merge"]'
+case_ "ruleset cấp org tag mất rule update" 1 "thiếu rule update" "$OT" '.rules |= map(select(.type != "update"))'
+case_ "repo ra khỏi phạm vi ruleset cấp org" 1 "githooks: không còn trong phạm vi ruleset cấp org branch" "$P" \
+  'map(select(.id != 29992448))'
 
 printf '\n%d đạt, %d lỗi\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

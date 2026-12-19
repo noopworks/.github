@@ -1,0 +1,78 @@
+[
+  {
+    "id": 29992448,
+    "name": "org: nhánh mặc định chỉ qua PR",
+    "target": "branch",
+    "source_type": "Organization",
+    "source": "noopworks",
+    "enforcement": "active",
+    "node_id": "RRS_lACkVXNlcs4LKGOFzgHJpgA",
+    "_links": {
+      "self": {
+        "href": "https://api.github.com/repos/noopworks/githooks/rulesets/29992448"
+      },
+      "html": {
+        "href": "https://github.com/noopworks/githooks/rules/29992448"
+      }
+    },
+    "created_at": "2026-12-19T16:47:57.958Z",
+    "updated_at": "2026-12-19T16:47:58.018Z"
+  },
+  {
+    "id": 29992481,
+    "name": "org: tag phát hành bất biến",
+    "target": "tag",
+    "source_type": "Organization",
+    "source": "noopworks",
+    "enforcement": "active",
+    "node_id": "RRS_lACkVXNlcs4LKGOFzgHJpiE",
+    "_links": {
+      "self": {
+        "href": "https://api.github.com/repos/noopworks/githooks/rulesets/29992481"
+      },
+      "html": {
+        "href": "https://github.com/noopworks/githooks/rules/29992481"
+      }
+    },
+    "created_at": "2026-12-19T16:48:23.810Z",
+    "updated_at": "2026-12-19T16:48:23.893Z"
+  },
+  {
+    "id": 29979488,
+    "name": "main: chỉ qua PR, check pass",
+    "target": "branch",
+    "source_type": "Repository",
+    "source": "noopworks/githooks",
+    "enforcement": "active",
+    "node_id": "RRS_lACqUmVwb3NpdG9yec5ZYhMszgHJc2A",
+    "_links": {
+      "self": {
+        "href": "https://api.github.com/repos/noopworks/githooks/rulesets/29979488"
+      },
+      "html": {
+        "href": "https://github.com/noopworks/githooks/rules/29979488"
+      }
+    },
+    "created_at": "2026-12-19T10:54:28.104Z",
+    "updated_at": "2026-12-19T10:54:28.166Z"
+  },
+  {
+    "id": 29979489,
+    "name": "tag phát hành bất biến",
+    "target": "tag",
+    "source_type": "Repository",
+    "source": "noopworks/githooks",
+    "enforcement": "active",
+    "node_id": "RRS_lACqUmVwb3NpdG9yec5ZYhMszgHJc2E",
+    "_links": {
+      "self": {
+        "href": "https://api.github.com/repos/noopworks/githooks/rulesets/29979489"
+      },
+      "html": {
+        "href": "https://github.com/noopworks/githooks/rules/29979489"
+      }
+    },
+    "created_at": "2026-12-19T10:54:29.127Z",
+    "updated_at": "2026-12-19T10:54:29.152Z"
+  }
+]

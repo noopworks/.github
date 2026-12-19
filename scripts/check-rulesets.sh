@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# check-rulesets.sh — kiểm ruleset của các repo public trong org không bị mất, tắt hay sửa sau lần duyệt.
+# check-rulesets.sh — kiểm ruleset của các repo public trong org (cấp repo và cấp org) không bị mất, tắt hay sửa sau lần duyệt.
 #
 #   scripts/check-rulesets.sh [audit/rulesets.json]
 #
@@ -78,9 +78,57 @@ check_ruleset() {   # <repo> <main|tags>
   [ "$nbad" -ne "$before" ] || good "$where"
 }
 
+# Ruleset cấp org (nhánh mặc định, tag v*): đọc qua một repo public (endpoint repo không trả điều kiện repository_name,
+# nên phạm vi được kiểm bằng việc từng repo public trong cấu hình đều thấy ruleset đó, ở vòng lặp dưới).
+check_org_ruleset() {   # <branch|tags>
+  local kind=$1 id want_upd via js rc
+  id=$(jq -r ".org_rulesets.$kind.id // empty" "$CONF")
+  want_upd=$(jq -r ".org_rulesets.$kind.updated_at // empty" "$CONF")
+  via=$(jq -r '.org_rulesets.read_via // empty' "$CONF")
+  if [ -z "$id" ] || [ -z "$via" ]; then bad "org: cấu hình thiếu ruleset cấp org $kind"; return; fi
+  js=$(get "/repos/$org/$via/rulesets/$id"); rc=$?
+  case $rc in 0) ;; 4) bad "org/$kind: ruleset $id không còn"; return ;; *) echo "lỗi gọi API" >&2; exit 2 ;; esac
+  local where="org/$kind (ruleset $id)" before=$nbad
+  [ "$(printf '%s' "$js" | jq -r .source_type)" = Organization ] || bad "$where: không còn là ruleset cấp org"
+  [ "$(printf '%s' "$js" | jq -r .enforcement)" = active ] || bad "$where: enforcement = $(printf '%s' "$js" | jq -r .enforcement), không phải active"
+  [ "$(utc "$(printf '%s' "$js" | jq -r .updated_at)")" = "$(utc "$want_upd")" ] \
+    || bad "$where: đã sửa lúc $(printf '%s' "$js" | jq -r .updated_at) sau lần duyệt ($want_upd) — rule, điều kiện hoặc bypass có thể đã đổi"
+  local types need inc t
+  types=$(printf '%s' "$js" | jq -r '[.rules[].type] | join(" ")')
+  if [ "$kind" = branch ]; then
+    need="deletion non_fast_forward required_linear_history pull_request"; inc="~DEFAULT_BRANCH"
+  else
+    need="deletion update non_fast_forward"; inc="refs/tags/v*"
+  fi
+  printf '%s' "$js" | jq -e --arg i "$inc" '.conditions.ref_name.include | index($i)' >/dev/null \
+    || bad "$where: điều kiện không còn gồm $inc"
+  for t in $need; do
+    case " $types " in *" $t "*) ;; *) bad "$where: thiếu rule $t" ;; esac
+  done
+  if [ "$kind" = branch ]; then
+    printf '%s' "$js" | jq -e '[.rules[] | select(.type == "pull_request") | .parameters.allowed_merge_methods] == [["squash"]]' >/dev/null \
+      || bad "$where: PR không còn chỉ cho squash"
+  fi
+  [ "$nbad" -ne "$before" ] || good "$where"
+}
+
+check_org_ruleset branch
+check_org_ruleset tags
+
 for repo in $(jq -r '.repos | keys[]' "$CONF"); do
   check_ruleset "$repo" main
   check_ruleset "$repo" tags
+  # repo phải nằm trong phạm vi của ruleset cấp org
+  parents=$(get "/repos/$org/$repo/rulesets?includes_parents=true") || { echo "lỗi liệt kê ruleset của $repo" >&2; exit 2; }
+  for kind in branch tags; do
+    oid=$(jq -r ".org_rulesets.$kind.id // empty" "$CONF")
+    [ -n "$oid" ] || continue
+    if printf '%s' "$parents" | jq -e --argjson i "$oid" 'map(select(.id == $i)) | length > 0' >/dev/null; then
+      good "$repo: trong phạm vi ruleset cấp org $kind ($oid)"
+    else
+      bad "$repo: không còn trong phạm vi ruleset cấp org $kind ($oid)"
+    fi
+  done
 done
 
 # Mọi repo public của org phải nằm trong cấu hình hoặc danh sách miễn trừ có lý do.

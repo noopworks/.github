@@ -1,6 +1,17 @@
 {
   "org": "noopworks",
   "github_actions_app_id": 15368,
+  "org_rulesets": {
+    "read_via": ".github",
+    "branch": {
+      "id": 29992448,
+      "updated_at": "2026-12-19T16:47:58.018Z"
+    },
+    "tags": {
+      "id": 29992481,
+      "updated_at": "2026-12-19T16:48:23.893Z"
+    }
+  },
   "repos": {
     "githooks": {
       "main": {
